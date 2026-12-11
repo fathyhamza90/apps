@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>برامجي</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#12232b;--muted:#5d7079;--teal:#0f766e;--sand:#8a5a2b;--line:#dbe3e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:17px;line-height:1.5;padding:22px 16px 40px}
+.wrap{max-width:520px;margin:0 auto}
+h1{font-size:24px;margin:0 0 4px;text-align:center}
+.sub{text-align:center;color:var(--muted);font-size:14px;margin:0 0 22px}
+a.card{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px;text-decoration:none;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+a.card:active{background:#eef2f4}
+.icon{flex:0 0 52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;background:#eef6f5}
+.icon.sand{background:#f7efe6}
+.t{font-weight:700;font-size:18px}
+.d{font-size:13.5px;color:var(--muted);margin-top:2px}
+.chev{margin-inline-start:auto;color:var(--muted);font-size:22px}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>برامجي</h1>
+  <p class="sub">برامج بسيطة تفتح من الموبايل</p>
+
+  <a class="card" href="./ledger/">
+    <div class="icon">📒</div>
+    <div>
+      <div class="t">دفتر الحسابات</div>
+      <div class="d">تسجيل وارد وصادر بالمبلغ والتاريخ، مع الرصيد</div>
+    </div>
+    <div class="chev">‹</div>
+  </a>
+
+  <a class="card" href="./ceramic/">
+    <div class="icon sand">🧱</div>
+    <div>
+      <div class="t">أسعار السيراميك في مصر</div>
+      <div class="d">أسعار ومقاسات وصور مع بحث وفلترة</div>
+    </div>
+    <div class="chev">‹</div>
+  </a>
+
+  <footer>البيانات بتتسجل على الموبايل نفسه</footer>
+</div>
+</body>
+</html>

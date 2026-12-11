@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>دفتر الحسابات</title>
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#12232b;--muted:#5d7079;--green:#0f766e;--red:#b3261e;--line:#dbe3e8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:-apple-system,"Segoe UI",Tahoma,"Noto Naskh Arabic",Arial,sans-serif;font-size:17px;line-height:1.5;padding:12px 12px 40px}
+h1{font-size:21px;margin:6px 0 14px;text-align:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.tot{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.tot .lbl{font-size:13px;color:var(--muted)}
+.tot .val{font-size:19px;font-weight:700;direction:ltr;text-align:right}
+.tot.wide{grid-column:1 / -1;border-color:var(--green)}
+.tot.wide .val{color:var(--green);font-size:24px}
+label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
+input,select,button{font-family:inherit;font-size:17px}
+input[type=text],input[type=date],input[type=number],select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px}
+.row>*{flex:1;min-width:0}
+.mic{flex:0 0 52px;width:52px;padding:0;border:1px solid var(--line);border-radius:10px;background:#eef6f5;font-size:22px;line-height:1;cursor:pointer}
+.mic.on{background:var(--green);border-color:var(--green);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.6}}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:11px;background:var(--green);color:#fff;font-weight:700;margin-top:14px;cursor:pointer}
+.btn.sec{background:#e7edf1;color:var(--ink)}
+.btn.danger{background:#fbeceb;color:var(--red)}
+.hint{font-size:13px;color:var(--muted);margin-top:6px;min-height:0}
+.msg{font-size:14px;padding:8px 10px;border-radius:9px;margin-top:8px;display:none}
+.msg.err{display:block;background:#fbeceb;color:var(--red)}
+.msg.ok{display:block;background:#e8f5f0;color:#0b5f52}
+.list{margin-top:4px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.item .main{flex:1;min-width:0}
+.item .desc{font-size:16px;word-break:break-word}
+.item .meta{font-size:12px;color:var(--muted);margin-top:2px;direction:ltr;text-align:right}
+.item .amt{font-weight:700;font-size:16px;white-space:nowrap;direction:ltr}
+.in .amt{color:var(--green)}
+.out .amt{color:var(--red)}
+.empty{text-align:center;color:var(--muted);padding:18px 0;font-size:15px}
+.sec-title{font-size:15px;font-weight:700;margin:18px 0 8px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>دفتر الحسابات</h1>
+
+<div class="totals">
+  <div class="tot"><div class="lbl">إجمالي وارد</div><div class="val" id="totIn">0.00</div></div>
+  <div class="tot"><div class="lbl">إجمالي صادر</div><div class="val" id="totOut">0.00</div></div>
+  <div class="tot wide"><div class="lbl">الرصيد</div><div class="val" id="totBal">0.00</div></div>
+</div>
+
+<div class="card">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div class="sec-title" id="formTitle" style="margin:0">إضافة حركة</div>
+    <button class="btn sec hidden" id="cancelEdit" style="width:auto;margin:0;padding:6px 12px;font-size:14px">إلغاء التعديل</button>
+  </div>
+
+  <label for="date">التاريخ</label>
+  <input type="date" id="date">
+
+  <label for="type">النوع</label>
+  <select id="type">
+    <option value="in">وارد</option>
+    <option value="out">صادر</option>
+  </select>
+
+  <label for="desc">البيان</label>
+  <div class="row">
+    <input type="text" id="desc" placeholder="اكتب البيان" autocomplete="off">
+    <button class="mic" id="micDesc" type="button" title="تسجيل بالصوت" aria-label="تسجيل البيان بالصوت">🎙</button>
+  </div>
+
+  <label for="amount">المبلغ</label>
+  <div class="row">
+    <input type="text" id="amount" placeholder="0.00" inputmode="decimal" autocomplete="off">
+    <button class="mic" id="micAmount" type="button" title="تسجيل المبلغ بالصوت" aria-label="تسجيل المبلغ بالصوت">🎙</button>
+  </div>
+
+  <div class="msg" id="formMsg"></div>
+  <button class="btn" id="saveBtn">حفظ الحركة</button>
+  <button class="btn danger hidden" id="deleteBtn">حذف الحركة</button>
+</div>
+
+<div class="card">
+  <label for="search">بحث في البيان</label>
+  <input type="text" id="search" placeholder="اكتب كلمة للبحث" autocomplete="off">
+</div>
+
+<div class="sec-title">الحركات</div>
+<div class="list" id="list"></div>
+
+<div class="card">
+  <div class="sec-title" style="margin-top:0">النسخ والتصدير</div>
+  <button class="btn sec" id="csvBtn">تصدير إلى Excel (CSV)</button>
+  <button class="btn sec" id="backupBtn">نسخة احتياطية (JSON)</button>
+  <button class="btn sec" id="restoreBtn">استرجاع من نسخة احتياطية</button>
+  <input type="file" id="restoreFile" accept=".json,application/json" class="hidden">
+  <div class="hint">البيانات محفوظة على الموبايل نفسه فقط.</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var KEY = "ledger_entries_v1";
+  var entries = [];
+  var editingId = null;
+
+  function $(id){ return document.getElementById(id); }
+  function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      entries = raw ? JSON.parse(raw) : [];
+      if(!Array.isArray(entries)) entries = [];
+    }catch(e){ entries = []; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(entries)); }
+    catch(e){ showMsg("formMsg", "مش قادر أحفظ على الموبايل. المساحة ممكن تكون مليانة.", "err"); }
+  }
+
+  // ---- Arabic digits + amount parsing ----
+  function normalizeDigits(s){
+    if(s === null || s === undefined) return "";
+    return String(s)
+      .replace(/[\u0660-\u0669]/g, function(d){ return String(d.charCodeAt(0) - 0x0660); })
+      .replace(/[\u06F0-\u06F9]/g, function(d){ return String(d.charCodeAt(0) - 0x06F0); })
+      .replace(/\u066B/g, ".")
+      .replace(/\u066C/g, "");
+  }
+  function parseAmount(v){
+    var s = normalizeDigits(v).replace(/[^\d.\-]/g, "");
+    if(!s || s === "-" || s === ".") return NaN;
+    var n = Number(s);
+    return isFinite(n) ? n : NaN;
+  }
+  function fmt(n){
+    var v = Number(n) || 0;
+    return v.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+  }
+  function todayISO(){
+    var d = new Date();
+    var m = String(d.getMonth()+1); if(m.length<2) m = "0"+m;
+    var day = String(d.getDate()); if(day.length<2) day = "0"+day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+
+  function showMsg(id, text, kind){
+    var el = $(id);
+    el.textContent = text || "";
+    el.className = "msg" + (kind ? " " + kind : "");
+    if(!text) el.className = "msg";
+  }
+
+  // ---- totals ----
+  function renderTotals(){
+    var tin = 0, tout = 0;
+    entries.forEach(function(e){
+      var a = Number(e.amount) || 0;
+      if(e.type === "in") tin += a; else tout += a;
+    });
+    $("totIn").textContent = fmt(tin);
+    $("totOut").textContent = fmt(tout);
+    $("totBal").textContent = fmt(tin - tout);
+  }
+
+  // ---- list ----
+  function renderList(){
+    var q = normalizeDigits($("search").value || "").trim().toLowerCase();
+    var list = $("list");
+    list.innerHTML = "";
+    var rows = entries.slice().sort(function(a,b){
+      if(a.date === b.date) return (b.createdAt||0) - (a.createdAt||0);
+      return (a.date < b.date) ? 1 : -1;
+    });
+    if(q){
+      rows = rows.filter(function(e){
+        return String(e.desc || "").toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    if(!rows.length){
+      var d = document.createElement("div");
+      d.className = "empty";
+      d.textContent = q ? "مفيش نتايج للبحث" : "مفيش حركات لسه. أضف أول حركة من فوق.";
+      list.appendChild(d);
+      return;
+    }
+    rows.forEach(function(e){
+      var item = document.createElement("div");
+      item.className = "item " + (e.type === "in" ? "in" : "out");
+      var main = document.createElement("div");
+      main.className = "main";
+      var desc = document.createElement("div");
+      desc.className = "desc";
+      desc.textContent = e.desc || "(بدون بيان)";
+      var meta = document.createElement("div");
+      meta.className = "meta";
+      meta.textContent = (e.date || "") + " · " + (e.type === "in" ? "وارد" : "صادر");
+      main.appendChild(desc); main.appendChild(meta);
+      var amt = document.createElement("div");
+      amt.className = "amt";
+      amt.textContent = (e.type === "in" ? "+" : "−") + fmt(e.amount);
+      item.appendChild(main); item.appendChild(amt);
+      item.addEventListener("click", function(){ startEdit(e.id); });
+      list.appendChild(item);
+    });
+  }
+
+  function renderAll(){ renderTotals(); renderList(); }
+
+  // ---- form ----
+  function resetForm(){
+    editingId = null;
+    $("formTitle").textContent = "إضافة حركة";
+    $("saveBtn").textContent = "حفظ الحركة";
+    $("cancelEdit").classList.add("hidden");
+    $("deleteBtn").classList.add("hidden");
+    $("date").value = todayISO();
+    $("type").value = "in";
+    $("desc").value = "";
+    $("amount").value = "";
+    showMsg("formMsg", "", "");
+  }
+
+  function startEdit(id){
+    var e = null;
+    for(var i=0;i<entries.length;i++){ if(entries[i].id === id){ e = entries[i]; break; } }
+    if(!e) return;
+    editingId = id;
+    $("formTitle").textContent = "تعديل حركة";
+    $("saveBtn").textContent = "حفظ التعديل";
+    $("cancelEdit").classList.remove("hidden");
+    $("deleteBtn").classList.remove("hidden");
+    $("date").value = e.date || todayISO();
+    $("type").value = e.type === "out" ? "out" : "in";
+    $("desc").value = e.desc || "";
+    $("amount").value = String(e.amount);
+    showMsg("formMsg", "", "");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  function saveEntry(){
+    var desc = ($("desc").value || "").trim();
+    var amount = parseAmount($("amount").value);
+    var date = $("date").value || todayISO();
+    var type = $("type").value === "out" ? "out" : "in";
+    if(!desc){ showMsg("formMsg", "اكتب البيان الأول.", "err"); return; }
+    if(!isFinite(amount) || amount <= 0){ showMsg("formMsg", "اكتب مبلغ صحيح أكبر من صفر.", "err"); return; }
+    if(editingId){
+      for(var i=0;i<entries.length;i++){
+        if(entries[i].id === editingId){
+          entries[i].date = date; entries[i].type = type;
+          entries[i].desc = desc; entries[i].amount = amount;
+          break;
+        }
+      }
+    } else {
+      entries.push({id: uid(), date: date, type: type, desc: desc, amount: amount, createdAt: Date.now()});
+    }
+    save();
+    resetForm();
+    renderAll();
+  }
+
+  // ---- speech ----
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var activeRec = null, activeBtn = null, activeTarget = null;
+
+  function stopRec(){
+    if(activeRec){ try{ activeRec.stop(); }catch(e){} }
+  }
+
+  function dictationUnsupported(){
+    showMsg("formMsg", "الميكروفون للتسجيل بالصوت مش مدعوم في المتصفح ده. جرّب تفتح الصفحة في Chrome على الأندرويد، أو اكتب بالكيبورد.", "err");
+  }
+
+  function startDictation(target, btn){
+    if(!SR){ dictationUnsupported(); return; }
+    if(activeRec){
+      var wasSame = (activeTarget === target);
+      stopRec();
+      if(wasSame) return;
+    }
+    showMsg("formMsg", "", "");
+    var rec = new SR();
+    rec.lang = "ar-EG";
+    rec.continuous = false;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    var baseText = (target === "desc") ? ($("desc").value || "") : "";
+    if(baseText && baseText.slice(-1) !== " ") baseText += " ";
+
+    rec.onstart = function(){
+      activeRec = rec; activeTarget = target; activeBtn = btn;
+      btn.classList.add("on");
+      showMsg("formMsg", target === "desc" ? "بتسمع البيان... اتكلم" : "بتسمع المبلغ... قول الرقم", "ok");
+    };
+    rec.onresult = function(ev){
+      var text = "";
+      for(var i=0;i<ev.results.length;i++){ text += ev.results[i][0].transcript; }
+      text = normalizeDigits(text);
+      if(target === "desc"){
+        $("desc").value = (baseText + text).replace(/\s+/g, " ").trim();
+      } else {
+        var n = parseAmount(text.replace(/[^\d.\-]/g, ""));
+        if(isFinite(n)) $("amount").value = String(n);
+        else $("amount").value = text.trim();
+      }
+    };
+    rec.onerror = function(ev){
+      var code = ev && ev.error ? ev.error : "";
+      if(code === "not-allowed" || code === "service-not-allowed"){
+        showMsg("formMsg", "المتصفح مش سامح بالميكروفون. اسمح للموقع باستخدام الميكروفون من إعدادات المتصفح.", "err");
+      } else if(code === "no-speech"){
+        showMsg("formMsg", "مسمعتش حاجة. جرّب تاني وأنا سامع.", "err");
+      } else if(code === "audio-capture"){
+        showMsg("formMsg", "مش لاقي ميكروفون. اتأكد إن الميكروفون شغال.", "err");
+      } else if(code && code !== "aborted"){
+        showMsg("formMsg", "التسجيل بالصوت وقف. جرّب تاني أو اكتب بالكيبورد.", "err");
+      }
+    };
+    rec.onend = function(){
+      if(btn) btn.classList.remove("on");
+      activeRec = null; activeTarget = null; activeBtn = null;
+    };
+    try{ rec.start(); }
+    catch(e){ showMsg("formMsg", "مش قادر أبدأ التسجيل. جرّب تاني.", "err"); }
+  }
+
+  // ---- export / backup ----
+  function download(name, text, mime){
+    var blob = new Blob([text], {type: mime});
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 1000);
+  }
+
+  function csvCell(v){
+    var s = String(v === null || v === undefined ? "" : v);
+    if(/[",\n\r]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  function exportCsv(){
+    if(!entries.length){ showMsg("formMsg", "مفيش بيانات للتصدير.", "err"); return; }
+    var rows = [["التاريخ","النوع","البيان","المبلغ"]];
+    entries.slice().sort(function(a,b){ return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); })
+      .forEach(function(e){
+        rows.push([e.date, e.type === "in" ? "وارد" : "صادر", e.desc || "", Number(e.amount).toFixed(2)]);
+      });
+    var csv = rows.map(function(r){ return r.map(csvCell).join(","); }).join("\r\n");
+    // UTF-8 BOM so Excel shows Arabic correctly
+    download("ledger-" + todayISO() + ".csv", "\uFEFF" + csv, "text/csv;charset=utf-8");
+  }
+
+  function backup(){
+    var data = {app:"دفتر الحسابات", version:1, exportedAt:new Date().toISOString(), entries:entries};
+    download("ledger-backup-" + todayISO() + ".json", JSON.stringify(data, null, 2), "application/json");
+  }
+
+  function restore(file){
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result));
+        var incoming = Array.isArray(data) ? data : (data && Array.isArray(data.entries) ? data.entries : null);
+        if(!incoming) throw new Error("bad");
+        var clean = [];
+        incoming.forEach(function(e){
+          var amt = parseAmount(e.amount);
+          if(!isFinite(amt)) return;
+          clean.push({
+            id: e.id || uid(),
+            date: e.date || todayISO(),
+            type: e.type === "out" ? "out" : "in",
+            desc: String(e.desc || ""),
+            amount: amt,
+            createdAt: e.createdAt || Date.now()
+          });
+        });
+        if(!confirm("هيتم استبدال الحركات الحالية (" + entries.length + ") بالحركات اللي في الملف (" + clean.length + "). تكمل؟")) return;
+        entries = clean;
+        save(); renderAll();
+        showMsg("formMsg", "تم الاسترجاع: " + clean.length + " حركة.", "ok");
+      }catch(e){
+        showMsg("formMsg", "الملف مش نسخة احتياطية صحيحة.", "err");
+      }
+    };
+    reader.onerror = function(){ showMsg("formMsg", "مش قادر أقرأ الملف.", "err"); };
+    reader.readAsText(file, "utf-8");
+  }
+
+  // ---- wire up ----
+  function deleteEntry(){
+    if(!editingId) return;
+    if(!confirm("تحذف الحركة دي؟ مش هينفع ترجعها.")) return;
+    entries = entries.filter(function(e){ return e.id !== editingId; });
+    save();
+    resetForm();
+    renderAll();
+    showMsg("formMsg", "تم حذف الحركة.", "ok");
+  }
+
+  $("saveBtn").addEventListener("click", saveEntry);
+  $("deleteBtn").addEventListener("click", deleteEntry);
+  $("cancelEdit").addEventListener("click", function(){ resetForm(); });
+  $("search").addEventListener("input", renderList);
+  $("micDesc").addEventListener("click", function(){ startDictation("desc", $("micDesc")); });
+  $("micAmount").addEventListener("click", function(){ startDictation("amount", $("micAmount")); });
+  $("csvBtn").addEventListener("click", exportCsv);
+  $("backupBtn").addEventListener("click", backup);
+  $("restoreBtn").addEventListener("click", function(){ $("restoreFile").click(); });
+  $("restoreFile").addEventListener("change", function(ev){
+    var f = ev.target.files && ev.target.files[0];
+    if(f) restore(f);
+    ev.target.value = "";
+  });
+  $("amount").addEventListener("blur", function(){
+    var n = parseAmount($("amount").value);
+    if(isFinite(n)) $("amount").value = String(n);
+  });
+
+  load();
+  resetForm();
+  renderAll();
+  if(!SR){
+    // keep the buttons visible; explain only when tapped
+  }
+})();
+</script>
+</body>
+</html>
